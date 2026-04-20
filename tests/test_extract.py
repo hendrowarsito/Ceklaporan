@@ -75,10 +75,10 @@ def test_extract_unsupported_type_returns_empty():
 
 
 def test_extract_unsupported_type_calls_st_warning():
-    import sys
     mock_file = _mock_file("test.txt")
-    Ceklaporan5.extract_text(mock_file, "text/plain")
-    sys.modules["streamlit"].warning.assert_called()
+    with patch.object(Ceklaporan5, "st") as mock_st_local:
+        Ceklaporan5.extract_text(mock_file, "text/plain")
+        mock_st_local.warning.assert_called()
 
 
 def test_extract_pdf_exception_returns_empty():
@@ -89,11 +89,11 @@ def test_extract_pdf_exception_returns_empty():
 
 
 def test_extract_pdf_exception_calls_st_error():
-    import sys
     mock_file = _mock_file("bad.pdf")
-    with patch("Ceklaporan5.PyPDF2.PdfReader", side_effect=Exception("corrupted")):
-        Ceklaporan5.extract_text(mock_file, PDF_TYPE)
-    sys.modules["streamlit"].error.assert_called()
+    with patch.object(Ceklaporan5, "st") as mock_st_local:
+        with patch("Ceklaporan5.PyPDF2.PdfReader", side_effect=Exception("corrupted")):
+            Ceklaporan5.extract_text(mock_file, PDF_TYPE)
+        mock_st_local.error.assert_called()
 
 
 def test_extract_docx_exception_returns_empty():
